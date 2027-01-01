@@ -128,6 +128,26 @@ class Mappings(unittest.TestCase):
         self.assertEqual(tb._place("W0s", 1300, 1300, 0, stranger, listener), 300)
         self.assertIsNone(tb._place("W0s", 1000 + 900, 1900, 0, stranger, listener))
 
+    def test_exposure_boundary_at_epoch_scale(self):
+        start = 1_500_000_000
+        made = tag("L", start, 5000, [])
+        cut = start + 1500
+        self.assertEqual(tb.prefix_tag(made, cut).g1, cut - 1)
+        self.assertEqual(tb.prefix_tag(made, cut + 0.25).g1, cut)
+        self.assertEqual(tb.prefix_tag(made, start).length, 0)
+
+    def test_s20_observed_and_shifted_use_the_same_eligible_encounters(self):
+        short = tag("short", 0, 2000, [])
+        long = tag("long", 0, 5000, [])
+        rows = [row(short, [500], buzz=np.full(short.length, 10.0)),
+                row(long, [500], buzz=np.zeros(long.length))]
+        scores = tb.evaluate(rows, 3, 200)["buzz"]
+        self.assertEqual(scores["S20"], {"mean": 0.0, "entered": 1, "p": 1.0})
+        self.assertEqual(scores["S2"]["entered"], 2)
+        self.assertEqual(scores["S2"]["mean"], 5.0)
+        self.assertEqual(tb.evaluate(rows[:1], 3, 200)["buzz"]["S20"],
+                         {"mean": None, "entered": 0, "p": 1.0})
+
     def test_prefix_keeps_hunt_numbers(self):
         made = tag("L", 0, 5000, [(0, 1000), (2000, 3000)])
         short = tb.prefix_tag(made, 1500)
