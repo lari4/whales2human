@@ -307,8 +307,8 @@ class Tag:
 
 def prefix_tag(tag, cut):
     """The same wearer, on the seconds that start strictly before cut. Hunts keep their numbers."""
-    last = min(tag.g1, int(math.floor(cut - 1e-9)))
-    length = max(1, last - tag.g0 + 1)
+    last = min(tag.g1, math.ceil(cut) - 1)
+    length = max(0, last - tag.g0 + 1)
     length = min(length, tag.length)
     short = Tag(tag.name, tag.g0, tag.buzz_count[:length].copy(), tag.click_count[:length].copy(), tag.hunts, tag.t0)
     short.events = tag.events
@@ -965,6 +965,7 @@ def _evaluate_score(rows, seed, n_sets, which):
     def shift_block(branch, kind):
         rng = generator(seed, branch)
         columns = []
+        eligible = []
         for row, arr in zip(rows, arrs):
             if kind == "clock":
                 offsets = draw_clock(rng, n_sets)
@@ -976,13 +977,17 @@ def _evaluate_score(rows, seed, n_sets, which):
             if offsets is None or len(row.cues) == 0:
                 columns.append(_nan_sets(n_sets))
             else:
+                # A grid with no legal offset cannot enter either side.
+                # Keep its RNG draw and distinguish it from a single empty draw.
+                eligible.append(row.mean(which))
                 columns.append(shift_means(arr, row.cues, offsets, circular))
-        return band_p(obs, _combine(columns))
+        observed = _observed_mean(eligible)
+        return _pack(band_p(observed, _combine(columns)), observed, len(eligible))
 
     for name, branch, kind in (
         ("Ta", 4, "Ta"), ("Tn", 5, "Tn"), ("S2", 6, "S2"), ("S20", 7, "S20"), ("Ck", 8, "clock"),
     ):
-        out[name] = _pack(shift_block(branch, kind), obs, entered)
+        out[name] = shift_block(branch, kind)
 
     rng = generator(seed, 9)
     columns = []
