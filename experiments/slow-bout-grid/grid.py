@@ -128,16 +128,10 @@ def published_h2_fails(points, p, seasons):
     return (f"{points:.4f}", f"{p:.4f}") != want
 
 
-def pieces(t, az, snr, low, c):
-    """Bouts after a turn of c degrees: (begin, bearing) of each kept piece."""
-    rows = slow.bouts(t, turn(np.asarray(az, float) + c), snr, low)
-    return [(float(q[0]), float(q[5])) for q in rows]
-
-
 def match_turned(b0, b4):
     """One-to-one on the same begin. A pair matches when the bearing is turn(b + 4) within 1e-9.
 
-    Returns the unmatched bouts of c = 0 as (recording, begin, reason).
+    Returns the unmatched bouts of c = 0 as (recording, begin).
     """
     pool = {}
     for name, rows in b4.items():
@@ -359,6 +353,8 @@ def listener_bins(times, seconds):
 
 
 def build(pack, c):
+    if BEGIN not in ("full", "rounded"):
+        raise SystemExit(f"BEGIN is {BEGIN!r}")
     R = dict(pack["R"])
     B, L = {}, {}
     for name, (t, az, loud, low) in pack["clicks"].items():

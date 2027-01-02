@@ -35,20 +35,31 @@ class Turn(unittest.TestCase):
         self.assertTrue(np.allclose(grid.turn(x), slow.turn(x)))
 
 
+def built(bearing, c):
+    """(begin, bearing) of the bouts that build, the function of the run, makes of one made-up recording."""
+    t, az, snr, low = clicks(bearing)
+    R, B, L = grid.build({"R": {"X.20220101T000000Z": 1800}, "clicks": {"X.20220101T000000Z": (t, az, snr, low)}}, c)
+    return [(v["begin"], v["bearing"]) for v in B.get("X.20220101T000000Z", [])]
+
+
 class ShiftedBouts(unittest.TestCase):
+    def test_an_unknown_reading_of_the_beginning_stops(self):
+        grid.BEGIN = "round"
+        try:
+            with self.assertRaises(SystemExit):
+                built(10.0, 0)
+        finally:
+            grid.BEGIN = "full"
+
     def test_four_degrees_turns_the_bearing(self):
-        t, az, snr, low = clicks(10.0)
-        a = grid.pieces(t, az, snr, low, 0)
-        b = grid.pieces(t, az, snr, low, 4)
+        a, b = built(10.0, 0), built(10.0, 4)
         self.assertEqual(len(a), 1)
         self.assertEqual(len(b), 1)
         self.assertEqual(a[0][0], b[0][0])
         self.assertAlmostEqual(b[0][1], float(grid.turn(a[0][1] + 4)))
 
     def test_four_degrees_across_the_cut(self):
-        t, az, snr, low = clicks(178.0)
-        a = grid.pieces(t, az, snr, low, 0)
-        b = grid.pieces(t, az, snr, low, 4)
+        a, b = built(178.0, 0), built(178.0, 4)
         self.assertEqual(len(a), 1)
         self.assertEqual(len(b), 1)
         self.assertEqual(a[0][0], b[0][0])

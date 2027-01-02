@@ -222,7 +222,7 @@ python3 -I -B experiments/slow-bout-grid/grid.py DATA experiments/slow-bout-grid
 
 ## Dated note, 2 January 2027, after the run
 
-By the supervisor of the run. Nothing above this note was changed after the first commit.
+By the supervisor of the run. Nothing above this note was changed after the first commit, except the placeholders for the owner, the pull request and the track on line 9.
 
 **The fifth number of check 1.** The plan has −0.015180 for the corrected array on 2022 with 2024. That was the mean of the second count of T-5613 when this plan was written. A review of that pull request then found that the second count took the beginning of a bout as `bouts` returns it, where the plan of T-5613 rounds it to 0.01 s before the score. Put right, it gives −0.015336, which is the number of the first program and of the page of T-5613. The program of this plan takes the beginning as `bouts` returns it, so check 1 passed on the number the plan names. The other numbers of check 1 are the same under both.
 
@@ -231,3 +231,13 @@ By the supervisor of the run. Nothing above this note was changed after the firs
 Both were found after the run, so the page names them and gives the counts under the other readings. `grid.py` has two switches, `TIES` and `BEGIN`, whose defaults are the run of the plan, and `readings.py` counts the 16 starts under the four combinations into `readings.txt`. The committed `output.txt` and `starts.csv` come out the same to the byte with the switches in place.
 
 When the pull request had its number, the placeholders for the owner and the pull request near the top of this file were replaced by @lari4 and #5616. The plan as first committed is `1aa9074566`.
+
+## Dated note, 2 January 2027, after a review of the pull request
+
+By the supervisor. A multi-agent review (revmux: three Claude reviewers and one Codex reviewer) returned eleven minor findings. What they change:
+
+- **A planned count the program does not print.** The plan asks, on 2023 too, whether each array's value at the published start lies inside the other array's 16. `grid.py` prints this for 2022 with 2024 only. The page answers the 2023 questions from `starts.csv`: all six lie inside. They decide nothing.
+- **The restricted set and the 4 points.** The plan takes no verdict on the beginnings of stable bouts, and the page had given a missing random-moment band as the reason. The first verdict needs no band. The page now says what the committed output shows: on 2022 with 2024 the lower end of the restricted interval is below −0.04 at 16 of 16 starts of the corrected array and at 6 of 16 of the earlier one. "Holds at every start" is said of the full bout set only.
+- **The beginning of a bout** was fixed by this plan at full precision; the page had said the plan did not name it.
+- **In the program, with no change of an output:** `build` stops on an unknown value of `BEGIN`; the two tests of the turn call `build`, the function of the run, and `pieces`, which only the tests used, is gone; a docstring is put right. 11 tests.
+- Counts of clicks on a gate are quoted from pull request 5613 with their source, the labels of three all-season rows are put right, and the ledger texts say that the verdicts, the means and the p values are those of 2022 with 2024.
