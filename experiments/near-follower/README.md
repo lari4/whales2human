@@ -56,6 +56,8 @@ On those 88 days a tenth is still called excluded in 12 of 400 studies when nobo
 
 Fixed in the plan before the trial, and not moved. Stage C runs only if, at 1.2 km, one copy of the days, and 0.68 m/s, a fifth is still excluded in at least 320 of 400 studies when nobody follows, and in at most 40 of 400 when every whale closes a fifth. The trial ends with `GATE open no`. `near.py score` reads that line, prints `score refused: the gate is shut`, and writes nothing. The real near subset was not scored.
 
+**What the false exclusion count measures.** In a simulated follower world, `run_cell` calculates the planted gain from the measured outcome before adding the response (`y0`). Stage C has only the observed outcome (`y`). If a response is already present, these inputs can differ. The simulated count therefore does not establish the false exclusion rate of Stage C on followers. The same qualification applies to the longer layouts. When nobody follows, `y = y0`, so this distinction leaves the failed null check and the closed gate unchanged.
+
 ## Counted beside
 
 *By the supervisor, after the trial, with [beside.py](beside.py). Output: [beside.txt](beside.txt). None of it moves the gate.*

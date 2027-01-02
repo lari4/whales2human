@@ -101,7 +101,8 @@ def verdict(g_low, g_high, upper):
 
 
 def gate_is_open(text):
-    return any(line == "GATE open yes" for line in str(text).splitlines())
+    decisions = [line for line in str(text).splitlines() if line.strip().startswith("GATE open")]
+    return decisions == ["GATE open yes"]
 
 
 def gate_passes(null_fifth, follower_fifth):
@@ -510,9 +511,9 @@ def count_report(loaded):
             )
     text = "\n".join(lines) + "\n"
     bad = []
-    if "pool test forecasts 3353" not in text:
+    if len(pools["test"]) != 3353:
         bad.append("test total")
-    if "pool development forecasts 1565" not in text:
+    if len(pools["development"]) != 1565:
         bad.append("development total")
     if "pool test cut 1200 forecasts 539 days 22 " not in text:
         bad.append("539")
@@ -555,7 +556,7 @@ def _one_line(label, ok):
     return f"{label} {'PASS' if ok else 'FAIL'}"
 
 
-def cmd_check():
+def check_lines():
     lines = []
     dev_rows, _cat = forecasts_of(DEV_FILE)
     lines.append(_one_line("rows development match forecast.py", rows_match(dev_rows, DEV_FILE)))
@@ -618,14 +619,33 @@ def cmd_check():
     lines.append(_one_line(
         f"check 2 no-error measured {np.mean(measured_m):.4f} formula {np.mean(formula_m):.4f} diff {diff:.4f}",
         none_ok))
+    return lines
+
+
+def cmd_check():
+    lines = check_lines()
     text = "\n".join(lines) + "\n"
     (HERE / "check.txt").write_text(text)
     sys.stdout.write(text)
     return 0 if all(line.endswith("PASS") for line in lines) else 1
 
 
+def prerequisites(loaded):
+    _, bad = count_report(loaded)
+    if bad:
+        print("STOP " + " ".join(bad))
+        return False
+    lines = check_lines()
+    if not lines or not all(line.endswith("PASS") for line in lines):
+        print("STOP check failed", *lines, sep="\n")
+        return False
+    return True
+
+
 def cmd_trial():
     loaded = load_seasons()
+    if not prerequisites(loaded):
+        return 1
     layouts = {}
     for copies in LAYOUTS:
         for cut in (1200.0, 1000.0):
@@ -703,6 +723,8 @@ def cmd_score():
         sys.stdout.write("score refused: the gate is shut\n")
         return 2
     loaded = load_seasons()
+    if not prerequisites(loaded):
+        return 1
     lines = ["near-follower score", "coefficients fixed from the development season", "1 km decides nothing"]
     for cut, decides in ((1200.0, True), (1000.0, False)):
         rows, catalogue = select(loaded, cut)

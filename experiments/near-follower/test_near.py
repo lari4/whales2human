@@ -3,6 +3,7 @@ import io
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -95,6 +96,53 @@ class Rules(unittest.TestCase):
         self.assertFalse(near.gate_is_open("GATE open yes please\n"))
         self.assertFalse(near.gate_is_open("GATE open yesterday\n"))
         self.assertFalse(near.gate_is_open(""))
+
+    def test_follower_gain_can_differ_when_only_the_observed_outcome_is_available(self):
+        # Illustrative products only. No field score or gate decision.
+        own, other, before = np.array([0.0]), np.array([1.0]), np.array([-0.1])
+        observed = near.follow(before, other, own, 0.2)
+
+        def gain(y):
+            raw = near.parts_of(y, own, other, [1.0])
+            return near.skills_of(near.adjust(raw, 0.2, 0.0, 0.0))
+
+        self.assertLess(gain(before), 50)
+        self.assertGreater(gain(observed), 50)
+        self.assertEqual(gain(before), gain(near.follow(before, other, own, 0.0)))
+
+    def test_conflicting_gate_lines_are_not_permission_to_score(self):
+        for extra in ("GATE open no", "GATE open yes", "GATE open yesterday"):
+            self.assertFalse(near.gate_is_open("GATE open yes\n" + extra + "\n"))
+            self.assertFalse(near.gate_is_open(extra + "\nGATE open yes\n"))
+
+    def test_failed_prerequisites_stop_before_layout_or_output(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(near, "HERE", Path(tmp)), \
+                patch.object(near, "load_seasons", return_value=[]), \
+                patch.object(near, "make_layout", side_effect=AssertionError("layout reached")), \
+                patch.object(near, "count_report") as counts, \
+                patch.object(near, "check_lines", create=True) as checks, redirect_stdout(io.StringIO()):
+            trial = Path(tmp) / "trial.txt"
+            counts.return_value = ("", ["539"])
+            self.assertEqual(near.cmd_trial(), 1)
+            checks.assert_not_called()
+            counts.return_value = ("", [])
+            checks.return_value = ["rows PASS", "coefficients FAIL"]
+            self.assertEqual(near.cmd_trial(), 1)
+            self.assertFalse(trial.exists())
+            trial.write_text("GATE open yes\n")
+            self.assertEqual(near.cmd_score(), 1)
+            self.assertFalse((Path(tmp) / "score.txt").exists())
+            checks.return_value = ["rows PASS", "coefficients PASS"]
+            self.assertTrue(near.prerequisites([]))
+
+    def test_total_is_not_a_prefix_match(self):
+        fake = dict(forecasts=539, days=22, recordings=1, targets=1, companions=1,
+                    whales=2, target_minutes=1)
+        with patch.object(near, "rows_match", return_value=True), patch.object(near, "tally", return_value=fake):
+            _, bad = near.count_report([(near.TEST_FILES[0], [None] * 33530, {}),
+                                        (near.DEV_FILE, [None] * 15650, {})])
+        self.assertIn("test total", bad)
+        self.assertIn("development total", bad)
 
     def test_score_refuses_unless_the_gate_line_is_open(self):
         with tempfile.TemporaryDirectory() as tmp:
