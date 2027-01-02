@@ -201,3 +201,17 @@ By the supervisor of the run. When the pull request had its number, the placehol
 Before the program was committed, one cell of the trial (22 days, 1.2 km, error 0.68, nobody follows) was run once with seed 1 to time it, and it printed its count for a fifth. The gate was already committed and no line of the program changed after it. The committed trial uses the seed of this plan.
 
 `beside.py` and `beside.txt` were added after the trial: the count made again by separate code, the machinery on the whole test layout beside the published numbers, and the trial with the planted gain fixed at its expected value. None of it moves the gate.
+
+## Dated note, 2 January 2027, after a review of the pull request
+
+By the supervisor of the run. Nothing above is changed and the gate is not moved. Four things the review found, and what was done.
+
+**The second half of the gate cannot be asked of real rows.** "What one study computes" takes the planted gain from the unfollowed measured products, the copy from before the shift. Stage C takes it from the real measured rows, which hold whatever following there is. So the count "a fifth is there, still excluded" of the trial is not the count a real score would give. `beside.py` runs the trial again on its own random numbers (`default_rng(20270102)`, every cell drawn in the order above) and takes the gain both ways. The plan's way gives `trial.txt` again. From the rows a score has, at 1.2 km and 0.68 m/s, a fifth that is there is called still excluded in 39 of 400 studies on 22 days, 152 on 44 and 354 on 88. The gate is shut under both counts, because its first half fails. The sentence that the copied layouts "answer how many days of this kind would meet the same two inequalities" holds for the plan's count only.
+
+**Stage A says too much.** "No sideways-speed value is summed, multiplied or correlated" is not what `count` does. It builds the forecast rows with the windows of `forecast.py`, which are means of the real speeds, multiplies the companion's value by the cosine, and compares the rows one by one with `forecast.cases`. `check`, `trial` and `beside.py` build the same rows. No product of a companion's value with a whale's later value, no skill, no correlation and no mean over forecasts is computed or printed by any command but `score`.
+
+**The error formula reads twice divided.** In "The error on each minute" the formula divides `t` by `sqrt(5/3)` and the next sentence calls `t` already divided. The program divides once: the draw is Student's t with 5 degrees of freedom and `minute_error` divides it by `sqrt(5/3)`, as `score.py` does.
+
+**Stops the plan asked for.** `trial` and `score` now make the count and the checks again before anything else and refuse to run if one fails; before, only `count` and `check` did. `score` opens only on a file with exactly one gate line, `GATE open yes`. `expected_parts` can subtract another error than the one drawn, for `beside.py`. Three names that nothing read were removed. Two tests were added, one of them that the made-up follower closes the true gap and not the measured one. `count.txt`, `check.txt` and `trial.txt` come out the same to the byte.
+
+Two fifths is not in the gate. Where nobody follows it is called still excluded in 345 of 400 studies on the 22 days. From the rows a score has, two fifths that are there are called excluded in 80 of 400.

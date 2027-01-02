@@ -1,5 +1,7 @@
 # Failed theories and what survived
 
+[T-5618 · CI01 card change](ci01-card.md) · [#5618](https://github.com/DenisSergeevitch/whales2human/pull/5618) · The restart matches exactly. One shift misses recording boundaries by at least 6,378 s.
+
 [T-5597 · OC01 background](oc01-bands.md) · [#5597](https://github.com/DenisSergeevitch/whales2human/pull/5597) · A low frequency correction raised median error from 4.409 to 5.735 dB.
 
 [T02 · Relative tightening and vertical movement](relative-close.md) · [#5603](https://github.com/DenisSergeevitch/whales2human/pull/5603) · The change in two pauses lost to history on 13 of 14 dates. Even two separately chosen multipliers could not save 1% on these forecasts.
@@ -10,7 +12,7 @@
 
 [T-5521 · PM01 and PM02 starts](pm-pairs.md) · [#5521](https://github.com/DenisSergeevitch/whales2human/pull/5521) · A fixed correction missed 5,420 of 13,440 half hours. Both double starts leave short gaps at nominal rate ([#5596](https://github.com/DenisSergeevitch/whales2human/pull/5596)).
 
-[T-5522 · Channel Islands clocks](channel-clocks.md) · [#5522](https://github.com/DenisSergeevitch/whales2human/pull/5522) · Every day fits separately. Three CI01 starts require 4.43 ms beyond one second.
+[T-5522 · Channel Islands clocks](channel-clocks.md) · [#5522](https://github.com/DenisSergeevitch/whales2human/pull/5522) · Every day fits separately. Three CI01 starts require 4.43 ms beyond one second. [#5619](https://github.com/DenisSergeevitch/whales2human/pull/5619) · The jump screen caught 64 of 1,188 artificial gaps.
 
 [T-2331 · Size of the next vertical move](vertical-distance.md) · [#5569](https://github.com/DenisSergeevitch/whales2human/pull/5569) · The latest step gave 32.13 m error against 32.07 m remembering the first. The seasons disagreed.
 

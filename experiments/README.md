@@ -1,5 +1,9 @@
 # Reproduce the findings
 
+[T-5618 · CI01 card change](../theories/failed/ci01-card.md) · [#5618](https://github.com/DenisSergeevitch/whales2human/pull/5618) · The restart matches exactly. One shift misses recording boundaries by at least 6,378 s. [Replay](ci01-card/audit.py) · [Plan](ci01-card/plan.md)
+
+[T-5499 / T-2695 · Can the earlier quiet-listener opportunity stay enrolled?](prospective-quiet/README.md) · [#5624](https://github.com/DenisSergeevitch/whales2human/pull/5624) · Exact synthetic histories, encounter-level decisions and an independent arithmetic check.
+
 [T-4060 · Clock of station 16](quake-clock/README.md) · [#5545](https://github.com/DenisSergeevitch/whales2human/pull/5545) · [Plan](quake-clock/plan.md) · Run `python3 -I experiments/quake-clock/clock.py LEVELS score` with numpy and twelve files of sound levels. Expect `-> UTC` six times.
 
 [T-5543 follow-up · One type per coda](coherent-dialogues/README.md) · [Plan](coherent-dialogues/plan.md) · [Exact and simulated counts](coherent-dialogues/result.txt). Expect 955 matches against 953.46 at fixed within-role transitions. [Direction check](coherent-dialogues/direction.md#replay): 97 ties and three own repeats in 100 comparisons. Same Dominica recordings.
@@ -18,7 +22,7 @@
 
 [T-5521 · PM01 and PM02 starts](../theories/failed/pm-pairs.md) · [#5521](https://github.com/DenisSergeevitch/whales2human/pull/5521) · A fixed correction missed 5,420 of 13,440 half hours. Both double starts leave short gaps at nominal rate ([#5596](https://github.com/DenisSergeevitch/whales2human/pull/5596)).
 
-[T-5522 · Channel Islands clocks](../theories/failed/channel-clocks.md) · [#5522](https://github.com/DenisSergeevitch/whales2human/pull/5522) · Every day fits separately. Three CI01 starts require 4.43 ms beyond one second.
+[T-5522 · Channel Islands clocks](../theories/failed/channel-clocks.md) · [#5522](https://github.com/DenisSergeevitch/whales2human/pull/5522) · Every day fits separately. Three CI01 starts require 4.43 ms beyond one second. [#5619](https://github.com/DenisSergeevitch/whales2human/pull/5619) · The jump screen caught 64 of 1,188 artificial gaps.
 
 [T-4060 · Week starts](day-pace-weeks/README.md) · [#5540](https://github.com/DenisSergeevitch/whales2human/pull/5540) · [Plan](day-pace-weeks/plan.md) · Run `python3 -I experiments/day-pace-weeks/weeks.py` with numpy. Expect `VERDICT ROBUST`.
 
@@ -31298,18 +31302,18 @@ Expect companions against strangers at -0.1, -0.8, -1.3 and 0.0% ([output](forec
 
 ## T-5622 · Could the near companions exclude a follower?
 
-[T-5622](near-follower/README.md) · [Plan](near-follower/plan.md), public in `224d833a5b` before any program · [Count](near-follower/count.txt) · [Checks](near-follower/check.txt) · [Trial](near-follower/trial.txt) · [Counted beside](near-follower/beside.txt) · Program [near.py](near-follower/near.py), [beside.py](near-follower/beside.py) and [tests](near-follower/test_near.py). The trial that T-5544 asked for before its next test. The gate stayed shut: the real forecasts were not scored. Needs numpy; reads only committed tables.
+[T-5622](near-follower/README.md) · [Plan](near-follower/plan.md), public in `224d833a5b` before any program · [Count](near-follower/count.txt) · [Checks](near-follower/check.txt) · [Trial](near-follower/trial.txt) · [Counted beside](near-follower/beside.txt) · Program [near.py](near-follower/near.py), [beside.py](near-follower/beside.py) and [tests](near-follower/test_near.py). The trial that T-5544 asked for before its next test. The gate stayed shut: the real forecasts were not scored. Counted beside: the rule calls a follower who is there excluded more often with more days. Needs numpy; reads only committed tables.
 
 ~~~sh
-python3 -I -B experiments/near-follower/test_near.py                                         # 12 tests, made-up numbers
+python3 -I -B experiments/near-follower/test_near.py                                         # 14 tests, made-up numbers
 python3 -I -B experiments/near-follower/near.py count                                        # 539 forecasts on 22 days, 341 under 1 km
-python3 -I -B experiments/near-follower/near.py check                                        # six lines ending in PASS
+python3 -I -B experiments/near-follower/near.py check                                        # seven lines ending in PASS
 python3 -I -B experiments/near-follower/near.py trial                                        # ends with GATE open no and two DAYS lines
 python3 -I -B experiments/near-follower/near.py score                                        # score refused: the gate is shut, status 2
 python3 -I -B experiments/near-follower/beside.py | diff experiments/near-follower/beside.txt -
 ~~~
 
-`count`, `check` and `trial` rewrite their committed outputs, the same to the byte (`git status` stays clean). The last command prints nothing. About a minute and a half for the trial and two for `beside.py`. No manual step.
+`count`, `check` and `trial` rewrite their committed outputs, the same to the byte (`git status` stays clean). The last command prints nothing. About a minute and a half for the trial and five for `beside.py`. No manual step.
 
 ## T-5544 · A whale that follows the true gap
 
@@ -69803,6 +69807,18 @@ python3 -I -B experiments/slow-listeners-corrected/recount.py DATA | diff experi
 
 Each of the five files in `OUT` is the same to the byte as the committed one. Expect `cases 2022+2024: 1006 of 1047`, `cases 2023: 547 of 559`, `bouts found: 1044 of 1069` and `Trust: corrected`, and in `ties.txt` the line `published cases found: 977 of 1047 (floor 943), 531 of 559 (floor 476); published bouts found: 1016 of 1069` under `ties: reject`. About four minutes in all on one core. No manual step.
 
+## Is the bout set of T-2038 an accident of where the bearing grid starts?
+
+[T-5616](slow-bout-grid/README.md) · [Plan](slow-bout-grid/plan.md), public in `1aa9074566` before any start but the published one was computed · [Output](slow-bout-grid/output.txt) · [The 64 rows](slow-bout-grid/starts.csv) · [Two more readings](slow-bout-grid/readings.txt), counted afterwards · Program [grid.py](slow-bout-grid/grid.py), [readings.py](slow-bout-grid/readings.py) and [tests](slow-bout-grid/test_grid.py). Exploratory check of method on the seasons of T-2038: on 2022 with 2024 the verdicts hold at all 16 starts on the full bout set, and the p of H2 does not. `DATA` is the folder of the three Parquet files of the single-click release of T-2986; the interpreter needs numpy, scipy, pyarrow and numba.
+
+~~~sh
+python3 -I -B experiments/slow-bout-grid/test_grid.py                                                                           # 11 tests, made-up numbers
+python3 -I -B experiments/slow-bout-grid/grid.py DATA OUT/output.txt OUT/starts.csv                                             # reading1 holds, reading2 mixed, reading3 wider than 0.02
+for r in "admit full" "admit rounded" "reject full" "reject rounded"; do python3 -I -B experiments/slow-bout-grid/readings.py DATA $r; done | diff experiments/slow-bout-grid/readings.txt -
+~~~
+
+Both files in `OUT` are the same to the byte as the committed ones, and the last command prints nothing. Expect six `check1` lines and ten `check2` lines ending in `PASS`, four `check2` lines ending in `cases_same true`, and one line `unmatched corrected 2022 AMAR511.20220812T130110Z 147.42`. About six minutes for the first run and six for each of the four readings. No manual step.
+
 ## T-3473 · Own-click masking as a natural experiment
 
 [Result](../theories/failed/own-click-mask.md) · [Plan](cause-own-click-mask/plan.md) · [Replay, commands and expected lines](cause-own-click-mask/README.md) · input [S19A](../SOURCES.md#s19a-retagged-deployment) SHA-256 `17b37605…`. All 14 S19A dates, all used before, so it is exploratory. Stage 5 `found` is not passed and the sample is too small. The [control with a random phase](cause-own-click-mask/posthoc3.txt) shows that the planned balance test fails even on a coin toss.
@@ -75426,3 +75442,16 @@ python3 tables.py sample
 ```
 
 Expected: [gates](two-at-once/gates.txt), [score](two-at-once/score.txt), [after](two-at-once/after.txt), [more](two-at-once/more.txt), [tables](two-at-once/tables.txt), [sample](two-at-once/sample.txt).
+
+## Conversations that end inside a recording
+
+[Result](conversation-borders/README.md) · [Plan with dated notes](conversation-borders/plan.md) · [The 60 sentences](conversation-borders/sentences.csv) · [Every command of the first list](conversation-borders/commands.csv), [of the second](conversation-borders/commands-rest.csv), [those that our search had missed](conversation-borders/commands-late.csv). On 2 March 2015 one recording of [S19A](../SOURCES.md#s19a-retagged-deployment) holds 37 conversations, and [S01](../SOURCES.md#s01-dominica-dialogues) has them in three parts. [make.py](conversation-borders/make.py) writes copies of both tables in which each conversation is a recording of its own, [check.py](conversation-borders/check.py) compares the two tables of a copy, and [replay.py](conversation-borders/replay.py) runs a published command on the tables and on the copy. `$D` holds `dswp-2014-2016-retagged-maor-2025.csv` and `sperm-whale-dialogues.csv` in the versions [named on the page](conversation-borders/README.md#the-two-tables), and `COPY` is a new folder. Standard library, but for the programs that `replay.py` starts.
+
+```sh
+A=experiments/conversation-borders
+python3 -I $A/make.py "$D/dswp-2014-2016-retagged-maor-2025.csv" "$D/sperm-whale-dialogues.csv" COPY both
+python3 -I $A/check.py "$D/dswp-2014-2016-retagged-maor-2025.csv" "$D/sperm-whale-dialogues.csv" COPY
+shasum -a 256 COPY/S19A.csv COPY/dialogues.csv
+```
+
+Expect `1079 codas changed` for S19A and `1162 codas changed` for the dialogues, then `Matched 3799 codas, 0 with another number. Split: 0 recordings of S01, 0 of S19A`. The two sums are `ab2a5f8741134182a2d666852fe8aa02f41b1254fdf38fb2ba072821642e67cf` and `76b5f8b1b98056fc402d30ad1a20b02d4fe7e492f0b195f61322d60f1b39e8ad`. How to run a single command again stands [on the page](conversation-borders/README.md#use-it).

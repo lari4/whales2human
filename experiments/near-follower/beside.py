@@ -1,11 +1,14 @@
-"""Three counts by the supervisor, made after the trial. None of them moves the gate.
+"""Four counts by the supervisor, made after the trial. None of them moves the gate.
 
     python3 -I -B experiments/near-follower/beside.py > experiments/near-follower/beside.txt
 
 1. The near forecasts counted again by code that does not call near.py (ranges and which minutes hold a value only).
 2. An anchor: the machinery of the trial on the whole test layout, with no range cut, beside what T-2331 and T-5544 published.
 3. The trial with the planted gain fixed at its expected value, so that only the upper end F is drawn.
-No outcome of the test seasons is read: 1 reads ranges, 2 and 3 replace every speed by a made-up one, as near.py does.
+4. The trial again on its own random numbers, with the planted gain taken from the rows a real score has:
+   the measured rows after the follower, not the copy from before it that only a made-up study can keep.
+No score of the test seasons is computed. 1 reads ranges; it and near.load_seasons build the forecast rows with the
+windows of forecast.py, which take means of the real speeds, and every later step replaces those speeds by made-up ones.
 """
 import csv
 import gzip
@@ -75,8 +78,11 @@ def three(a):
 
 
 def main():
-    count()
     loaded = near.load_seasons()
+    why = near.refusal(loaded)  # the plan stops every program when the count or a check fails
+    if why:
+        sys.exit(f"beside refused: {why}")
+    count()
     rows, cat = near.select(loaded, 1e9)
     layout = near.make_layout(rows, cat, 1)
     point, high, gain = cell(layout, 0.0, np.random.default_rng(7))
@@ -89,12 +95,38 @@ def main():
     for copies in near.LAYOUTS:
         layout = near.make_layout(rows, cat, copies)
         rng = np.random.default_rng(7)
-        fixed = near.expected_parts(layout, 0.81, 0.2)
+        fixed = near.expected_parts(layout, 0.68, 0.2, nominal=0.81)  # drawn at 0.68, the rule subtracts at 0.81
         got = []
         for share in (0.0, 0.2):
             point, high, gain = cell(layout, share, rng)
             got += [int(np.sum(gain(0.2, 0.81) > high)), int(np.sum(fixed > high))]
         print(f"   {layout['n_days']} days, expected gain {fixed:.4f}: nobody follows {got[0]} and {got[1]} of {near.STUDIES}; a fifth is there {got[2]} and {got[3]} of {near.STUDIES}")
+    as_scored(loaded)
+
+
+def as_scored(loaded):
+    """Every cell of the trial in its order, so the random numbers are the trial's. Printed: 1.2 km, error 0.68."""
+    print("4. under 1.2 km, error 0.68, the random numbers of the trial: studies that call a share still excluded")
+    print("   plan: gain from the rows before the follower; scored: gain from the measured rows, as near.py score would take it")
+    rng = np.random.default_rng(20270102)
+    for copies in near.LAYOUTS:
+        for cut in (1200.0, 1000.0):
+            rows, cat = near.select(loaded, cut)
+            layout = near.make_layout(rows, cat, copies)
+            for wrong in near.WRONGS:
+                for share in near.SHARES:
+                    speed, err = near._fill_course(layout, wrong, rng, near.STUDIES)
+                    if cut != 1200.0 or wrong != 0.68:
+                        continue
+                    y, o, x, y0 = near._measured(layout, speed, err, share)
+                    high = near._intervals(y, o, x, layout["w"], layout["g"], layout["n_days"])[2]
+                    vx, vo = near.nominal_variance(layout, 0.81)
+                    said = []
+                    for asked in (0.1, 0.2, 0.4):
+                        for rows_used in (y0, y):
+                            gain = near.skills_of(near.adjust(near.parts_of(rows_used, o, x, layout["w"]), asked, vx, vo))
+                            said.append(int(np.sum(gain > high)))
+                    print(f"   {layout['n_days']} days, world {share}: a tenth plan {said[0]} scored {said[1]}; a fifth plan {said[2]} scored {said[3]}; two fifths plan {said[4]} scored {said[5]}; of {near.STUDIES}")
 
 
 if __name__ == "__main__":

@@ -96,31 +96,46 @@ class Rules(unittest.TestCase):
         self.assertFalse(near.gate_is_open("GATE open yes please\n"))
         self.assertFalse(near.gate_is_open("GATE open yesterday\n"))
         self.assertFalse(near.gate_is_open(""))
+        self.assertFalse(near.gate_is_open("GATE open yes\nGATE open no\n"))
+        self.assertFalse(near.gate_is_open("GATE open no\nGATE open yes\n"))
+        self.assertFalse(near.gate_is_open("GATE open yes\nGATE open yes\n"))
+        self.assertFalse(near.gate_is_open("GATE open yes\n  GATE open no\n"))
 
-    def test_follower_gain_can_differ_when_only_the_observed_outcome_is_available(self):
-        # Illustrative products only. No field score or gate decision.
-        own, other, before = np.array([0.0]), np.array([1.0]), np.array([-0.1])
-        observed = near.follow(before, other, own, 0.2)
+    def test_the_made_up_follower_closes_the_true_gap_not_the_measured_one(self):
+        # two whales, one forecast: the target is whale 0, the companion whale 1
+        layout = {
+            "ti": np.array([0]), "ci": np.array([1]), "cos": np.array([0.5]),
+            "own_m": np.array([[3, 4]]), "comp_m": np.array([[3, -1]]), "fut_m": np.array([[6, 7]]),
+        }
+        speed = np.zeros((1, 2, 30))
+        speed[0, 0, [3, 4, 6, 7]] = [1.0, 3.0, 5.0, 7.0]
+        speed[0, 1, 3] = 10.0
+        err = np.zeros((1, 2, 30))
+        err[0, 0, [3, 4, 6, 7]] = [0.5, 0.5, -1.0, -1.0]
+        err[0, 1, 3] = 4.0
+        y, o, x, y0 = near._measured(layout, speed, err, 0.2)
+        self.assertAlmostEqual(float(o[0, 0]), 2.5)           # measured own past: (1.5 + 3.5) / 2
+        self.assertAlmostEqual(float(x[0, 0]), 7.0)           # measured companion, turned: 14 * 0.5
+        self.assertAlmostEqual(float(y0[0, 0]), 5.0)          # measured future with nobody following
+        self.assertAlmostEqual(float(y[0, 0]), 5.0 + 0.2 * (10.0 * 0.5 - 2.0))   # the true gap is 5 - 2
+        self.assertNotAlmostEqual(float(y[0, 0]), 5.0 + 0.2 * (7.0 - 2.5))       # and not the measured one
 
-        def gain(y):
-            raw = near.parts_of(y, own, other, [1.0])
-            return near.skills_of(near.adjust(raw, 0.2, 0.0, 0.0))
-
-        self.assertLess(gain(before), 50)
-        self.assertGreater(gain(observed), 50)
-        self.assertEqual(gain(before), gain(near.follow(before, other, own, 0.0)))
-
-    def test_conflicting_gate_lines_are_not_permission_to_score(self):
-        for extra in ("GATE open no", "GATE open yes", "GATE open yesterday"):
-            self.assertFalse(near.gate_is_open("GATE open yes\n" + extra + "\n"))
-            self.assertFalse(near.gate_is_open(extra + "\nGATE open yes\n"))
+    def test_expected_gain_can_subtract_another_error_than_the_one_drawn(self):
+        layout = {
+            "w": np.array([1.0]), "cos": np.array([0.5]),
+            "r2_own": np.array([2.0]), "r2_comp": np.array([1.5]), "r2_fut": np.array([2.0]),
+            "n_own": np.array([2.0]), "n_comp": np.array([1.0]), "n_fut": np.array([2.0]),
+        }
+        same = near.expected_parts(layout, 0.68, 0.2)
+        self.assertEqual(same, near.expected_parts(layout, 0.68, 0.2, nominal=0.68))
+        self.assertNotEqual(same, near.expected_parts(layout, 0.68, 0.2, nominal=0.81))
 
     def test_failed_prerequisites_stop_before_layout_or_output(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(near, "HERE", Path(tmp)), \
                 patch.object(near, "load_seasons", return_value=[]), \
                 patch.object(near, "make_layout", side_effect=AssertionError("layout reached")), \
                 patch.object(near, "count_report") as counts, \
-                patch.object(near, "check_lines", create=True) as checks, redirect_stdout(io.StringIO()):
+                patch.object(near, "check_lines") as checks, redirect_stdout(io.StringIO()):
             trial = Path(tmp) / "trial.txt"
             counts.return_value = ("", ["539"])
             self.assertEqual(near.cmd_trial(), 1)
@@ -133,7 +148,10 @@ class Rules(unittest.TestCase):
             self.assertEqual(near.cmd_score(), 1)
             self.assertFalse((Path(tmp) / "score.txt").exists())
             checks.return_value = ["rows PASS", "coefficients PASS"]
-            self.assertTrue(near.prerequisites([]))
+            self.assertEqual(near.refusal([]), "")
+            checks.return_value = []
+            self.assertEqual(near.cmd_trial(), 1)
+            self.assertEqual(near.cmd_score(), 1)
 
     def test_total_is_not_a_prefix_match(self):
         fake = dict(forecasts=539, days=22, recordings=1, targets=1, companions=1,
