@@ -6,7 +6,7 @@
 
 **On 2022 with 2024 the two verdicts do not move, and the p of H2 does. All 16 starts of both arrays say they go on hunting, and not answered. The p of H2 runs from 0.0183 to 0.1920 (median 0.1078) on the earlier array, 4 of 16 starts at or under .05, and from 0.0031 to 0.0931 (median 0.0324) on the corrected array, 12 of 16. A later page should quote that median and that range, not the p at one start. When a click the release stores exactly on a gate is left out, the verdicts are the same at all 16 starts, the p of H2 runs from 0.0309 to 0.2338 (median 0.1394) and from 0.0064 to 0.2092 (median 0.0601), and 2 and 6 of the 16 starts are at or under .05. The 16 starts share about seven bouts in ten, so they are not 16 tests. The bout set moves by about as much as the change of array: the median loss to another start of the same array is 157 of 1,099 bouts and 145 of 1,106, beside 157 of 1,099 and 164 of 1,106 lost between the two arrays. The comparison of the means is mixed. The corrected mean at the published start, −0.015180, sits inside the 16 means of the earlier array (−0.021715 to −0.009615). The earlier mean, −0.010745, sits outside every one of the 16 means of the corrected array (−0.021523 to −0.012323).**
 
-This adds one constant, from 0 to 3.75 degrees in steps of 0.25, to every bearing. No angle between two whales changes. No whale can have caused the constant. It is not a test. `2023` is the development season of [T-2038](../../discoveries/slow-click-listeners.md). It is reported beside. It decides nothing.
+This adds one constant, from 0 to 3.75 degrees in steps of 0.25, to every bearing. No angle between two whales changes. No whale can have caused the constant. It is not a test. `2023` is the development season of [T-2038](../../discoveries/slow-click-listeners.md). Its scores are reported separately. Its bouts contribute to the all-season matching shares in reading 2.
 
 The two arrays and the map from the stored vector are those of [pull request 5613](https://github.com/DenisSergeevitch/whales2human/pull/5613). The H2 function here calls `Line`, `Table` and `p_flipped` in the way `h2_of` of that pull request does. `bouts`, `listeners`, `beginnings`, `exposures`, `answers` and `interval` are called from [`slow.py`](../slow-listeners/slow.py), not rewritten. The values at a turn of 0 were already published there. No other start had been computed.
 
@@ -104,13 +104,21 @@ On 2022 with 2024 the same 15 shares run from 0.0570 to 0.1762 (median 0.1444) o
 
 ## The three readings
 
-The words were fixed in the [plan](plan.md) before the run. `2023` decides none of them.
+The words were fixed in the [plan](plan.md) before the run. The 2023 scores do not enter the decisions. Reading 2 uses all seasons for the loss shares, but its mixed result here already follows from just one of the two 2022 and 2024 means falling inside the other range.
 
 **1. The verdict of T-2038 does not depend on the grid start.** It holds. All 16 starts of both arrays, on 2022 with 2024, give `THEY GO ON HUNTING, no change of more than 0.04` and `NOT ANSWERED, at most half as often again`. No start gives another word.
 
 Beside, `2023`. Both arrays at the published start say they go on hunting, and the second criterion is open. One start says a reaction: the earlier array at 2.00 degrees, mean −0.025253, interval −0.041190 to −0.006360, random-moment band −0.022144 to +0.018126, and the second criterion there is not answered. The other 31 starts on `2023` say they go on hunting. The second criterion is open at some starts and not answered at others. This decides nothing.
 
 **2. The difference between the two arrays is of the size of a grid accident.** Mixed. Each array's median share of bouts lost to another start is at least half the share lost to the other array: 0.1429 against half of 0.1429, and 0.1311 against half of 0.1483. The corrected mean at the published start lies inside the earlier array's 16 means. The earlier mean lies outside the corrected array's 16 means. The same pattern holds for H2. The earlier array's −0.7293 points and p = 0.1451 lie outside the corrected ranges, −1.3220 to −0.7946 points and p from 0.0031 to 0.0931. The corrected array's −0.8690 points and p = 0.0877 lie inside the earlier ranges, −1.1382 to −0.6567 points and p from 0.0183 to 0.1920.
+
+**2023 comparison for reading 2.** In [starts.csv](starts.csv), filter to 2023. Compare each array at start zero with the minimum and maximum across all 16 starts of the other array. All six values fall inside. These comparisons are descriptive.
+
+| Measure | Earlier at zero | Corrected range | Corrected at zero | Earlier range |
+| --- | ---: | ---: | ---: | ---: |
+| Mean change | −0.015244 | −0.022701 to −0.010088 | −0.022701 | −0.025253 to −0.011780 |
+| H2 points | −1.1047 | −1.5218 to −0.8324 | −1.5218 | −1.8477 to −1.0088 |
+| H2 p | 0.10830 | 0.02670 to 0.18535 | 0.02670 | 0.00770 to 0.10890 |
 
 **3. The p of H2 at one grid start is one draw from a spread.** The range is wider than 0.02 on both arrays. A later page should quote the median and the range, not the p at one start. The plan of T-5183 gives the Monte Carlo standard deviation of a p near .05 as 0.0015 with 19,999 sets of signs. The ranges here are 0.1736 and 0.0900. The grid is large enough to be why a p near the published start failed to reproduce under a tolerance of 0.02. On `2023` the ranges are 0.1012 and 0.1586. That decides nothing.
 

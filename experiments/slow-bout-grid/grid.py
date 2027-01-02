@@ -514,9 +514,12 @@ def reading_size(e_inside, c_inside, share_ok):
 
 
 def reading_spread(span):
-    if span > 0.02:
+    # p_flipped uses 19,999 sign sets plus the observation. Subtracting
+    # two such probabilities can move exactly 400 counts across the cut.
+    counts = round(span * 20_000)
+    if counts > 400:
         return "wider than 0.02"
-    if span < 0.02:
+    if counts < 400:
         return "under 0.02"
     return "equal to 0.02"
 

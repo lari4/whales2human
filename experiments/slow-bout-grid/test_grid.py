@@ -99,6 +99,7 @@ class Restriction(unittest.TestCase):
         # Dropping the bout at 100 s would make the bout at 150 s a beginning. The restriction must not.
         promoted = [v["begin"] for _, v in slow.beginnings(R, {name: B[name][1:]}, slow.WINDOW)]
         self.assertIn(150.0, promoted)
+        self.assertEqual(grid.restricted_bouts(R, B, {(name, 150.0)}), {})
         self.assertNotIn(150.0, [v["begin"] for rows in kept.values() for v in rows])
 
 
@@ -124,6 +125,10 @@ class Stop(unittest.TestCase):
         self.assertEqual(grid.reading_spread(0.0201), "wider than 0.02")
         self.assertEqual(grid.reading_spread(0.0199), "under 0.02")
         self.assertEqual(grid.reading_spread(0.02), "equal to 0.02")
+        for start in range(1, 19_600):
+            for gap, expected in [(399, "under 0.02"), (400, "equal to 0.02"), (401, "wider than 0.02")]:
+                span = (start + gap) / 20_000 - start / 20_000
+                self.assertEqual(grid.reading_spread(span), expected)
         self.assertEqual(grid.median([1, 2, 3, 4]), 2.5)
         self.assertEqual(grid.median([1, 2, 3]), 2)
 
