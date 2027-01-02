@@ -101,7 +101,7 @@ def verdict(g_low, g_high, upper):
 
 def gate_is_open(text):
     """Open only when the one gate line of the trial says yes. Two gate lines, or none, are a damaged file."""
-    gate = [line for line in str(text).splitlines() if line.startswith("GATE open")]
+    gate = [line for line in str(text).splitlines() if line.lstrip().startswith("GATE open")]
     return gate == ["GATE open yes"]
 
 
@@ -513,9 +513,9 @@ def count_report(loaded):
             )
     text = "\n".join(lines) + "\n"
     bad = []
-    if "pool test forecasts 3353" not in text:
+    if len(pools["test"]) != 3353:
         bad.append("test total")
-    if "pool development forecasts 1565" not in text:
+    if len(pools["development"]) != 1565:
         bad.append("development total")
     if "pool test cut 1200 forecasts 539 days 22 " not in text:
         bad.append("539")
@@ -635,7 +635,10 @@ def refusal(loaded):
     bad = count_report(loaded)[1]
     if bad:
         return "the count fails: " + " ".join(bad)
-    failed = [line for line in check_lines() if not line.endswith("PASS")]
+    checks = check_lines()
+    if not checks:
+        return "no known-answer checks"
+    failed = [line for line in checks if not line.endswith("PASS")]
     if failed:
         return "a check fails: " + failed[0]
     return ""
