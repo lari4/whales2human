@@ -74,6 +74,8 @@ def means(take):
 
 
 def reading(by):
+    if len(by) < 2:
+        return next(iter(by.values()), None), None, None, "Between, not settled by these encounters"
     mid = median(by.values())
     leave = [median([v for e, v in by.items() if e != out]) for out in by]
     if mid < 0.5 and all(v < 0.5 for v in leave):
@@ -101,7 +103,11 @@ for title, take in (
     mid, low, high, word = reading(by)
     print(title)
     for enc in sorted(by):
-        print(f"  encounter {enc} mean={by[enc]:.6f} {'over' if by[enc] > 0.5 else 'under'} 0.5")
+        print(f"  encounter {enc} mean={by[enc]:.6f} {'over' if by[enc] > 0.5 else 'under' if by[enc] < 0.5 else 'at'} 0.5")
     print(f"  over 0.5: {sum(1 for v in by.values() if v > 0.5)} of {len(by)}")
+    if low is None:
+        print(f"  median={mid} leave-one-out range unavailable")
+        print(f"  reading={word}")
+        continue
     print(f"  median={mid:.6f} leave-one-out medians from {low:.6f} to {high:.6f}")
     print(f"  reading={word}")

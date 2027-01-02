@@ -10,7 +10,7 @@ On the main reading the median of the seven encounters is -0.007150. Five of the
 
 Two calls in the plan are wrong. The plan's table calls `sw19_259b` "under 0.5". The printed mean is 0.839818, over 0.5. The plan says "Above the whole W0 range: the two ordered pairs `sw19_241a -> sw19_241b` and `sw19_241b -> sw19_241a` only." Those two shares are 0.837093 and 0.826873, under the listeners' maxima 0.966102 and 0.982456. The shares that sit above a listener's maximum are `sw19_245a -> sw19_244a` (0.812500 against 0.752101) and `sw19_259a -> sw19_259b` (0.945946 against 0.870000). The other eight calls match the printed file, including the summary call "nearer the clock world".
 
-The figure is shared timing of hunting. It is not a response. The page claims nothing about a whale answering another, and nothing about distance causing the figure. A high share is what two whales on the same prey patch at the same hour would give, and what one whale tagged twice gives: the abstaining pair prints 35 of 35 in both directions. A low share is what tags kilometres apart give. The plan lists earlier pages on these encounters. This is a description on used dates. It cannot move the progress bar. "Above the whole W0 range" is a weak check on this file, because several listeners have a W0 maximum of 1 and a share of kept buzzes cannot exceed 1. On `sw19_259a` / `sw19_259b` the shift comparison has 34 shifts and 0 of them at or above, which as a rank is 1 of 35. All 34 shifts lie inside one record of 13393.150 s of shared time with 4 hunts of each tag, so they are not 34 separate trials. The first run of the program made half of the plan's shifts, and one clock error inside a pair puts a third encounter, `sw19_244a`, over 0.5 (0.577006) without changing the reading: see [Corrected after a review](#corrected-after-a-review).
+The figure is shared timing of hunting. It is not a response. The page claims nothing about a whale answering another, and nothing about distance causing the figure. A high share is what two whales on the same prey patch at the same hour would give, and what one whale tagged twice gives: the abstaining pair prints 35 of 35 in both directions. Distance could contribute to a low share. A low share alone does not identify separation. The plan lists earlier pages on these encounters. This is a description on used dates. It cannot move the progress bar. "Above the whole W0 range" is a weak check on this file, because several listeners have a W0 maximum of 1 and a share of kept buzzes cannot exceed 1. On `sw19_259a` / `sw19_259b` the shift comparison has 34 shifts and 0 of them at or above, which as a rank is 1 of 35. All 34 shifts lie inside one record of 13393.150 s of shared time with 4 hunts of each tag, so they are not 34 separate trials. The first run of the program made half of the plan's shifts, and one clock error inside a pair puts a third encounter, `sw19_244a`, over 0.5 (0.577006) without changing the reading: see [Corrected after a review](#corrected-after-a-review).
 
 ## What was measured and on what
 
@@ -31,6 +31,23 @@ Printed by `table.py` from `pairs.txt`. The program reads no other file. A secon
 Inside is the nearest integer to the printed share times the kept count. Rank is the number of shifts at or above the real share, plus one, over the number of shifts plus one. Plan under 5% is the plan's count, shifts at or above divided by the number of shifts, strictly under 0.05. Rank under 5% applies that cut to the rank instead. A pair with no shift is in neither count.
 
 A pair is in the mean when it is not marked one-whale, it is not too-short (on the sonar reading, not named no-such-part), the reading keeps at least 20 of the caller's buzzes, and the position is defined.
+
+### Observation windows
+
+The real buzzes must fit in the shared interval. In contrast, the main
+W0 and W1 placements use the listener's full record. When an exposure
+cut binds, the placement record ends at that cut but still starts at
+the listener's own start. See `_analyse` and `worlds_for` in [pairs.py](pairs.py).
+The ±300 s checks shift buzz times while keeping the shared recording
+boundaries fixed. They test event timing within that window.
+
+This distinction can affect the side of 0.5. For example, with an
+observed share of 0.8 and W1 of 1, a full-record W0 of 0.2 gives
+(0.8 − 0.2) / (1 − 0.2) = 0.75. A shared-window W0 of 0.8 instead
+gives 0. These are illustrative values. A matched-window check would
+restrict both placement sets to the same eligible seconds as the real
+buzzes and recompute eligibility, encounter means and the reading.
+Whether the seven-encounter result survives that check is open.
 
 ## Census
 
@@ -473,7 +490,7 @@ this count is a size T-5655 ran: 7
 
 On this figure the seven encounters as a set read "Nearer the clock world", on the main reading and on each of the three side readings. Two of the seven sit over 0.5: `sw19_241a` and `sw19_259b`. The other five sit under 0.5. So neither made-up world describes all of them. A clock-world reading of all seven would miss those two. A reading of hunts locked by number for all seven would miss the five that sit under 0.5.
 
-The figure is shared timing of hunting. It is not a response. A high share is what two whales on the same prey patch at the same hour would give, and what one whale tagged twice gives. A low share is what tags kilometres apart give. The page claims nothing about a whale answering another. The distances quoted above are T-401's, for `sw19_241a` / `sw19_241b` and `sw19_259a` / `sw19_259b` only, with that page's caveats. This page does not claim that distance caused the figure.
+The figure is shared timing of hunting. It is not a response. A high share is what two whales on the same prey patch at the same hour would give, and what one whale tagged twice gives. Distance could contribute to a low share. A low share alone does not identify separation. The page claims nothing about a whale answering another. The distances quoted above are T-401's, for `sw19_241a` / `sw19_241b` and `sw19_259a` / `sw19_259b` only, with that page's caveats. This page does not claim that distance caused the figure.
 
 The plan lists earlier pages that examined these encounters. This is a description on used dates. It cannot move the progress bar.
 
